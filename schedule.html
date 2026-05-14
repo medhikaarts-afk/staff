@@ -11,9 +11,11 @@
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-icon">✦</div>
+        <div class="brand-logo-sidebar" style="width: 40px; height: 40px; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #fff; margin-right: 12px; border: 1px solid var(--sidebar-border);">
+            <img src="media__1778746751509.png" style="width: 140px; height: auto; transform: translate(5px, 0px);">
+        </div>
         <div>
-          <div class="brand-name">Medhika Arts</div>
+          <div class="brand-name">Srijes</div>
         </div>
         <button class="close-btn" id="closeSidebar" onclick="closeSidebar()">
           ✕
@@ -147,13 +149,13 @@
         <div class="left-col">
           <!-- APPOINTMENT TIMELINE -->
           <div class="card">
-            <div class="card-head" style="align-items: center">
+            <div class="card-head" style="border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 15px;">
               <div>
                 <div style="display: flex; align-items: center; gap: 8px;">
-            <div class="card-head">
-              <div style="display:flex; align-items:center; gap:10px;">
-                <h3>Today's Appointments</h3>
-                <span class="badge-live pulse" style="background:#fee2e2; color:#ef4444; font-size:10px; padding:2px 8px; border-radius:10px; font-weight:700;">● LIVE</span>
+                  <h3 style="margin: 0;">Today's Schedule</h3>
+                  <span class="badge-live pulse">● LIVE</span>
+                </div>
+                <div id="liveClock" style="font-size: 14px; font-weight: 700; color: var(--primary); margin-top: 4px;">—:— —</div>
               </div>
               <div style="display: flex; gap: 8px; align-items: center">
                 <span class="badge-blue" id="aptUpcoming">0 upcoming</span>
@@ -162,7 +164,7 @@
                 </button>
               </div>
             </div>
-            <div class="card-sub" id="aptSub">Syncing with reception...</div>
+            <div class="card-sub" id="aptSub">Syncing live data...</div>
             <div class="timeline" id="timeline" style="margin-top: 15px;"></div>
           </div>
 

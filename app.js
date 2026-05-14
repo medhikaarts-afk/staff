@@ -9,21 +9,30 @@ let allClients = []; // Global client list from db.json
 let currentFilter = ''; // Track active indoor/outdoor filter
 
 // ── INIT ────────────────────────────────────────────────────────
-document.addEventListener("DOMContentLoaded", () => {
-  loadServiceCatalog();
+document.addEventListener("DOMContentLoaded", async () => {
   setDate();
+  await loadServiceCatalog();
+  await syncLiveAppointments();
   loadStaff("priya");
   buildCalendar();
-  syncLiveAppointments();
+  updateLiveClock();
   
-  // Auto-refresh timeline and dashboard card every 30 seconds to update live tracking and "Starts in X mins"
+  // Initial render of clients if on the records page
+  if (document.getElementById("clientList")) {
+    renderClients();
+  }
+  
+  // Auto-refresh timeline and dashboard card every 30 seconds
   setInterval(() => {
     const s = STAFF_DATA[currentStaff];
     if (typeof buildDashboard === 'function') buildDashboard(s);
     if (typeof refreshTimeline === 'function') refreshTimeline();
   }, 30000);
 
-  // Sync with db.json every 2 minutes for new appointments
+  // Update clock every second
+  setInterval(updateLiveClock, 1000);
+  
+  // Sync with db.json every 2 minutes
   setInterval(() => {
     syncLiveAppointments();
   }, 120000);
@@ -53,9 +62,26 @@ function setDate() {
     { weekday: "long", day: "numeric", month: "long", year: "numeric" },
   );
   const h = d.getHours();
-  const greet =
-    h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  document.getElementById("greeting").textContent = greet + ", " + "Priya ✨";
+}
+
+function updateLiveClock() {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString("en-IN", { 
+    hour: 'numeric', 
+    minute: '2-digit', 
+    second: '2-digit',
+    hour12: true 
+  });
+  const el = document.getElementById("liveClock");
+  if (el) el.textContent = timeStr;
+}
+
+function getGreeting() {
+  const d = new Date();
+  const h = d.getHours();
+  const greet = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  const el = document.getElementById("greeting");
+  if (el) el.textContent = greet + ", " + "Priya ✨";
 }
 
 async function loadServiceCatalog() {
@@ -67,9 +93,20 @@ async function loadServiceCatalog() {
       if (data.serviceTypes?.outdoor?.includes(s.id)) s.type = 'outdoor';
       return s;
     });
+    
+    // Sort alphabetically for better UX
+    serviceCatalog.sort((a, b) => a.name.localeCompare(b.name));
+    
     allClients = data.clients || []; 
     SERVICE_TYPES = data.serviceTypes || { indoor: [], outdoor: [] };
+    
     renderServiceMenu();
+    
+    // Populate any existing service dropdowns
+    const select = document.getElementById("addServiceSelect");
+    if (select) {
+      select.innerHTML = serviceCatalog.map(s => `<option value="${s.id}">${s.name} - ₹${s.price.toLocaleString("en-IN")}</option>`).join("");
+    }
   } catch (error) {
     console.error("Unable to load services/clients from db.json", error);
   }
@@ -180,27 +217,35 @@ function loadStaff(id) {
   });
 
   // Update header and sidebar info
-  document.getElementById("greeting").textContent =
-    (new Date().getHours() < 12
-      ? "Good morning"
-      : new Date().getHours() < 17
-        ? "Good afternoon"
-        : "Good evening") +
-    ", " +
-    s.name.split(" ")[0] +
-    " ✨";
-  document.getElementById("shiftLine").textContent = s.shift;
+  const displayName = localStorage.getItem('loggedInUser') || s.name;
+  const greetEl = document.getElementById("greeting");
+  if (greetEl) {
+    greetEl.textContent =
+      (new Date().getHours() < 12
+        ? "Good morning"
+        : new Date().getHours() < 17
+          ? "Good afternoon"
+          : "Good evening") +
+      ", " +
+      displayName.split(" ")[0] +
+      " ✨";
+  }
+  const shiftEl = document.getElementById("shiftLine");
+  if (shiftEl) shiftEl.textContent = s.shift;
 
   // Header + sidebar
+  const initials = displayName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
   ["headerAvatar", "sidebarAvatar", "profileAvatar"].forEach((id) =>
-    setEl(id, s.avatar),
+    setEl(id, initials),
   );
   ["headerName", "sidebarName", "profileName"].forEach((id) =>
-    setEl(id, s.name),
+    setEl(id, displayName),
   );
   ["headerRole", "profileRole"].forEach((id) => setEl(id, s.role));
-  document.getElementById("sidebarRole").textContent =
-    s.role + " · " + s.shift.split("–")[0].trim();
+  const sidebarRoleEl = document.getElementById("sidebarRole");
+  if (sidebarRoleEl) {
+    sidebarRoleEl.textContent = s.role + " · " + s.shift.split("–")[0].trim();
+  }
 
   // Status
   const statusLabel =
@@ -216,10 +261,14 @@ function loadStaff(id) {
         ? "break"
         : "off";
   const headerStatus = document.getElementById("headerStatus");
-  headerStatus.textContent = statusLabel;
-  headerStatus.className = "status-badge " + statusClass;
-  document.getElementById("sidebarDot").className = "status-dot " + statusClass;
-  document.getElementById("profileStatus").textContent = statusLabel;
+  if (headerStatus) {
+    headerStatus.textContent = statusLabel;
+    headerStatus.className = "status-badge " + statusClass;
+  }
+  const sidebarDot = document.getElementById("sidebarDot");
+  if (sidebarDot) sidebarDot.className = "status-dot " + statusClass;
+  const profileStatus = document.getElementById("profileStatus");
+  if (profileStatus) profileStatus.textContent = statusLabel;
 
   // Profile
   setEl("pShift", s.shift);
@@ -235,9 +284,12 @@ function loadStaff(id) {
   } else hide("pNextRow");
 
   // Specialties
-  document.getElementById("specialties").innerHTML = s.specialties
-    .map((sp) => `<span class="specialty-tag">${sp}</span>`)
-    .join("");
+  const specialtiesEl = document.getElementById("specialties");
+  if (specialtiesEl) {
+    specialtiesEl.innerHTML = s.specialties
+      .map((sp) => `<span class="specialty-tag">${sp}</span>`)
+      .join("");
+  }
 
   buildStats(s);
   buildDashboard(s);
@@ -440,7 +492,11 @@ function openAddServiceModal() {
   const select = document.getElementById("addServiceSelect");
   if (!overlay || !select) return;
   
-  select.innerHTML = serviceCatalog.map(s => `<option value="${s.id}">${s.name} - ₹${s.price.toLocaleString("en-IN")}</option>`).join("");
+  // Add a placeholder and populate
+  let options = `<option value="" disabled selected>Select a service to add...</option>`;
+  options += serviceCatalog.map(s => `<option value="${s.id}">${s.name} - ₹${s.price.toLocaleString("en-IN")}</option>`).join("");
+  
+  select.innerHTML = options;
   overlay.classList.remove("hidden");
 }
 
@@ -662,13 +718,32 @@ function handleDragEnd(e) {
 }
 
 function renderApt(a) {
-  const st = aptStates[a.id] || a.status;
+  const [h, m] = String(a.time).split(":").map(Number);
+  const startMins = h * 60 + m;
+  const duration = a.duration || 60;
+  const endMins = startMins + duration;
+  
+  const now = new Date();
+  const currentMins = now.getHours() * 60 + now.getMinutes();
+
+  // Determine auto-status based on current time
+  let autoStatus = "upcoming";
+  if (currentMins > endMins) {
+    autoStatus = "done";
+  } else if (currentMins >= startMins) {
+    autoStatus = "in-progress";
+  }
+
+  // Use manual state if exists, otherwise use auto-status
+  const st = aptStates[a.id] || autoStatus;
+  
   const dotCls =
     st === "done"
       ? "done-dot"
       : st === "in-progress"
         ? "progress-dot"
         : "upcoming-dot";
+  
   const badgeTxt =
     st === "done" ? "Done" : st === "in-progress" ? "In Progress" : "Upcoming";
 
@@ -676,7 +751,7 @@ function renderApt(a) {
   let waBtn = "";
   if (st === "upcoming" && a.phone) {
     const waMsg = encodeURIComponent(
-      `Hi ${a.client}, this is a friendly reminder from GlowSuite for your ${a.service} appointment today at ${a.time}. We look forward to seeing you! ✨`,
+      `Hi ${a.client}, this is a friendly reminder from Medhika Arts for your ${a.service} appointment today at ${a.time}. We look forward to seeing you! ✨`,
     );
     let phoneNum = String(a.phone).replace(/\D/g, '');
     if (phoneNum.length === 10) phoneNum = '91' + phoneNum;
@@ -690,13 +765,7 @@ function renderApt(a) {
       : st === "in-progress"
         ? `<button class="btn-done ripple" onclick="doneApt('${a.id}',event)">✔ Done</button>`
         : '<span style="color:#2d9e6b;font-size:17px">✓</span>';
-  const [h, m] = String(a.time).split(":").map(Number);
-  const startMins = h * 60 + m;
-  const endMins = startMins + (a.duration || 60);
   
-  const now = new Date();
-  const currentMins = now.getHours() * 60 + now.getMinutes();
-
   let liveIndicator = "";
   let itemStyle = "";
   let timeLabel = a.time;
@@ -705,13 +774,13 @@ function renderApt(a) {
   if (currentMins >= startMins && currentMins <= endMins) {
     const pct = Math.max(
       0,
-      Math.min(100, ((currentMins - startMins) / a.duration) * 100),
+      Math.min(100, ((currentMins - startMins) / duration) * 100),
     );
     liveIndicator = `
       <div style="padding: 0 14px 12px;">
         <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--primary);margin-bottom:4px;font-weight:600;">
           <span style="animation:pulse 2s infinite">● Happening Now</span>
-          <span>${Math.round(a.duration - (currentMins - startMins))} min left</span>
+          <span>${Math.round(duration - (currentMins - startMins))} min left</span>
         </div>
         <div style="height:5px;background:var(--primary-light);border-radius:3px;overflow:hidden;">
           <div style="height:100%;background:var(--primary);width:${pct}%;transition:width 1s linear;"></div>
@@ -1406,4 +1475,107 @@ function filterCheatSheet(typeFilter = '') {
       row.style.display = 'none';
     }
   });
+}
+
+// --- CLIENT RECORDS LOGIC ---
+
+function renderClients(clientsToRender = allClients) {
+  const list = document.getElementById("clientList");
+  if (!list) return;
+
+  if (clientsToRender.length === 0) {
+    list.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--muted);">No clients found.</div>`;
+    return;
+  }
+
+  list.innerHTML = clientsToRender.map(c => `
+    <div class="client-item ripple" onclick="showClientDetail('${c.id}')" style="display: flex; align-items: center; gap: 12px; padding: 12px; border-bottom: 1px solid var(--border); cursor: pointer;">
+      <div class="staff-avatar-sm" style="background: var(--primary-light); color: var(--primary); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px; flex-shrink: 0;">
+        ${c.name.split(' ').map(n=>n[0]).join('')}
+      </div>
+      <div style="flex: 1; min-width: 0;">
+        <div style="font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--fg);">${c.name}</div>
+        <div style="font-size: 11px; color: var(--muted);">${c.phone}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function filterClients() {
+  const searchInput = document.getElementById("clientSearch");
+  if (!searchInput) return;
+  const query = searchInput.value.toLowerCase();
+  const filtered = allClients.filter(c => 
+    c.name.toLowerCase().includes(query) || 
+    c.phone.includes(query) ||
+    (c.email && c.email.toLowerCase().includes(query))
+  );
+  renderClients(filtered);
+}
+
+function showClientDetail(clientId) {
+  const client = allClients.find(c => c.id === clientId);
+  const detail = document.getElementById("clientDetailCard");
+  if (!client || !detail) return;
+
+  detail.classList.remove("hidden");
+  detail.style.display = "block";
+  detail.style.textAlign = "left";
+  detail.style.padding = "24px";
+  detail.style.color = "var(--fg)";
+  detail.style.overflowY = "auto";
+
+  // Mock some extra data if missing
+  const visits = client.totalVisits || Math.floor(Math.random() * 10) + 1;
+  const lastVisit = client.lastVisit || "2026-05-10";
+  const formulas = client.formulas || [
+    { date: "2026-05-10", service: "Global Colour", formula: "Majirel 5.3 + 20vol" },
+    { date: "2026-04-12", service: "Hair Spa", formula: "Hydra Source Pack" }
+  ];
+
+  detail.innerHTML = `
+    <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 30px;">
+      <div class="staff-avatar" style="width: 80px; height: 80px; font-size: 24px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;">
+        ${client.name.split(' ').map(n=>n[0]).join('')}
+      </div>
+      <div>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 4px; color: var(--fg);">${client.name}</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 15px; font-size: 13px; color: var(--muted);">
+          <span>📞 ${client.phone}</span>
+          ${client.email ? `<span>📧 ${client.email}</span>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+      <div class="card" style="background: var(--primary-light); border: none; padding: 15px; border-radius: 12px;">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); margin-bottom: 5px; font-weight: 700;">Total Visits</div>
+        <div style="font-size: 24px; font-weight: 700;">${visits}</div>
+      </div>
+      <div class="card" style="background: var(--muted-bg); border: none; padding: 15px; border-radius: 12px;">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 5px; font-weight: 700;">Last Visit</div>
+        <div style="font-size: 24px; font-weight: 700;">${lastVisit}</div>
+      </div>
+    </div>
+
+    <h3 style="font-family: 'Playfair Display', serif; margin-bottom: 15px; font-size: 20px;">Formulas & History</h3>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      ${formulas.map(f => `
+        <div style="padding: 15px; border: 1px solid var(--border); border-radius: 12px; background: var(--card);">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <span style="font-weight: 700; color: var(--primary);">${f.service}</span>
+            <span style="font-size: 12px; color: var(--muted);">${f.date}</span>
+          </div>
+          <div style="font-size: 14px; color: var(--fg); background: var(--bg); padding: 10px; border-radius: 8px; border-left: 3px solid var(--primary);">
+            ${f.formula}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div style="margin-top: 30px; display: flex; gap: 10px;">
+      <button class="btn-primary ripple" style="flex: 1; padding: 12px; font-weight: 600; border-radius: 8px;">Add New Formula</button>
+      <button class="btn-secondary ripple" style="flex: 1; padding: 12px; font-weight: 600; border-radius: 8px;">Edit Notes</button>
+    </div>
+  `;
 }

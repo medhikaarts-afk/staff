@@ -16,9 +16,11 @@
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
-      <div class="brand-icon">✦</div>
+      <div class="brand-logo-sidebar" style="width: 40px; height: 40px; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #fff; margin-right: 12px; border: 1px solid var(--sidebar-border);">
+          <img src="media__1778746751509.png" style="width: 140px; height: auto; transform: translate(5px, 0px);">
+      </div>
       <div>
-        <div class="brand-name">Medhika Arts</div>
+        <div class="brand-name">Srijes</div>
       </div>
       <button class="close-btn" id="closeSidebar" onclick="closeSidebar()">
         ✕
@@ -645,7 +647,7 @@
       </div>
       <div class="modal-body">
         <label style="font-size: 13px; font-weight: 600; margin-bottom: 8px; display: block;">Select Service to Add</label>
-        <select id="addServiceSelect" class="custom-select-btn" style="width: 100%; margin-bottom: 20px;">
+        <select id="addServiceSelect" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); margin-bottom: 20px; font-size: 14px; appearance: auto;">
           <!-- Populated by JS -->
         </select>
         <button class="btn-primary ripple" style="width: 100%; height: 44px; font-weight: 600;" onclick="confirmAddService()">➕ Add to Appointment</button>

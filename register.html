@@ -3,68 +3,333 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medhika Arts — Registration</title>
+    <title>Srijes — Staff Onboarding</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary: #1a6b8a;
+            --primary-light: #e6f1f5;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        .reg-container {
+            width: 100%;
+            max-width: 520px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .reg-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border);
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin: 0 auto 12px;
+        }
+
+        .brand-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: #8B0000;
+            margin-bottom: 2px;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 4px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 14px;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 107, 138, 0.08);
+        }
+
+        /* Custom Dropdown UI */
+        .custom-select-wrapper {
+            position: relative;
+        }
+
+        .select-display {
+            min-height: 42px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            cursor: pointer;
+            align-items: center;
+        }
+
+        .select-display:after {
+            content: '▾';
+            position: absolute;
+            right: 14px;
+            color: var(--text-muted);
+        }
+
+        .tag {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tag-remove {
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            width: 100%;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 14px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg);
+        }
+
+        .dropdown-item.selected {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .submit-section {
+            margin-top: 24px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .reg-btn {
+            flex: 1.5;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reg-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .back-link {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .back-link:hover {
+            background: var(--bg);
+            color: var(--text-main);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .toast {
+            background: white;
+            padding: 14px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+    </style>
 </head>
-<body class="auth-body">
-    <div class="login-screen">
-        <div class="registration-card card" style="max-width: 600px; padding: 40px;">
-            <div class="brand-header" style="text-align: center; margin-bottom: 32px;">
-                <div class="brand-icon" style="width: 50px; height: 50px; font-size: 24px; margin: 0 auto 12px;">✦</div>
-                <div class="brand-name" style="font-size: 24px; color: var(--primary); font-family: 'Playfair Display', serif;">Medhika Arts</div>
-                <div class="brand-sub" style="color: var(--muted); font-size: 14px;">Staff Onboarding</div>
+<body>
+    <div class="reg-container">
+        <div class="reg-card">
+            <div class="brand-header">
+                <div class="brand-logo-wrap" style="width: 120px; height: 60px; margin: 0 auto 16px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                    <img src="media__1778746751509.png" style="width: 300px; height: auto; transform: translateY(-5px);">
+                </div>
+                <h1 class="brand-name">Srijes</h1>
+                <p class="brand-sub">A Complete Beauty Destination For Women</p>
             </div>
-            
+
             <form id="registrationForm" onsubmit="event.preventDefault(); handleRegister();">
                 <div class="form-grid">
                     <div class="form-group">
-                        <label>Full Name</label>
-                        <input type="text" id="regName" class="form-input" placeholder="e.g. Priya Sharma" required />
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="regName" class="form-input" placeholder="Priya Sharma" required>
                     </div>
                     <div class="form-group">
-                        <label>Professional Role</label>
+                        <label class="form-label">Role</label>
                         <select id="regRole" class="form-input">
                             <option value="Senior Stylist">Senior Stylist</option>
                             <option value="Junior Stylist">Junior Stylist</option>
                             <option value="Makeup Artist">Makeup Artist</option>
-                            <option value="Nail Technician">Nail Technician</option>
-                            <option value="Salon Manager">Salon Manager</option>
+                            <option value="Nail Artist">Nail Artist</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Phone Number</label>
-                        <input type="tel" id="regPhone" class="form-input" placeholder="98765 XXXXX" required />
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" id="regPhone" class="form-input" placeholder="98765 XXXXX" required>
                     </div>
                     <div class="form-group">
-                        <label>Email Address</label>
-                        <input type="email" id="regEmail" class="form-input" placeholder="priya@medhika.in" required />
+                        <label class="form-label">Email</label>
+                        <input type="email" id="regEmail" class="form-input" placeholder="priya@medhika.in" required>
                     </div>
                     <div class="form-group">
-                        <label>Create Password</label>
-                        <input type="password" id="regPass" class="form-input" placeholder="••••••••" required />
+                        <label class="form-label">Password</label>
+                        <input type="password" id="regPass" class="form-input" placeholder="••••••••" required>
                     </div>
                     <div class="form-group">
-                        <label>Confirm Password</label>
-                        <input type="password" id="regConfirm" class="form-input" placeholder="••••••••" required />
+                        <label class="form-label">Confirm</label>
+                        <input type="password" id="regConfirm" class="form-input" placeholder="••••••••" required>
                     </div>
                     <div class="form-group full-width">
-                        <label>Professional Bio</label>
-                        <textarea id="regBio" class="form-input" rows="3" placeholder="Tell us about your experience..."></textarea>
-                    </div>
-                    <div class="form-group full-width">
-                        <label>Specialties</label>
-                        <div class="specialty-grid">
-                            <label class="checkbox-item"><input type="checkbox" checked /> Haircut</label>
-                            <label class="checkbox-item"><input type="checkbox" /> Hair Color</label>
-                            <label class="checkbox-item"><input type="checkbox" /> Bridal Makeup</label>
-                            <label class="checkbox-item"><input type="checkbox" /> Nail Art</label>
+                        <label class="form-label">Specialties</label>
+                        <div class="custom-select-wrapper">
+                            <div class="select-display" id="specialtyDisplay" onclick="toggleDropdown()">
+                                <span style="color: var(--text-muted); font-size: 14px;">Select specialties...</span>
+                            </div>
+                            <div class="dropdown-menu" id="dropdownMenu">
+                                <div class="dropdown-item" onclick="selectItem('Haircut')">Haircut</div>
+                                <div class="dropdown-item" onclick="selectItem('Hair Color')">Hair Color</div>
+                                <div class="dropdown-item" onclick="selectItem('Bridal Makeup')">Bridal Makeup</div>
+                                <div class="dropdown-item" onclick="selectItem('Nail Art')">Nail Art</div>
+                                <div class="dropdown-item" onclick="selectItem('Facial')">Facial</div>
+                                <div class="dropdown-item" onclick="selectItem('Waxing')">Waxing</div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div style="margin-top: 32px; display: flex; gap: 16px;">
-                    <button type="submit" class="btn-primary ripple" style="flex: 1; padding: 14px; font-weight: 700;">Complete Registration</button>
-                    <a href="login.html" class="btn-outline ripple" style="padding: 14px 24px; text-decoration: none; text-align: center; color: var(--fg);">Back to Login</a>
+
+                <div class="submit-section">
+                    <button type="submit" class="reg-btn">Create Account</button>
+                    <a href="login.html" class="back-link">Log In</a>
                 </div>
             </form>
         </div>
@@ -73,33 +338,78 @@
     <div id="toastContainer" class="toast-container"></div>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
+        let selectedSpecialties = [];
+
+        function toggleDropdown() {
+            document.getElementById('dropdownMenu').classList.toggle('show');
+        }
+
+        function selectItem(item) {
+            if (!selectedSpecialties.includes(item)) {
+                selectedSpecialties.push(item);
+                updateDisplay();
+            }
+            document.getElementById('dropdownMenu').classList.remove('show');
+        }
+
+        function removeItem(item, event) {
+            event.stopPropagation();
+            selectedSpecialties = selectedSpecialties.filter(i => i !== item);
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const display = document.getElementById('specialtyDisplay');
+            if (selectedSpecialties.length === 0) {
+                display.innerHTML = '<span style="color: var(--text-muted); font-size: 14px;">Select specialties...</span>';
+                return;
+            }
+            display.innerHTML = selectedSpecialties.map(item => `
+                <div class="tag">
+                    ${item}
+                    <span class="tag-remove" onclick="removeItem('${item}', event)">×</span>
+                </div>
+            `).join('');
+        }
+
+        // Close dropdown when clicking outside
+        window.onclick = function(event) {
+            if (!event.target.closest('.custom-select-wrapper')) {
+                document.getElementById('dropdownMenu').classList.remove('show');
+            }
+        }
+
         function handleRegister() {
+            const name = document.getElementById('regName').value;
             const pass = document.getElementById('regPass').value;
             const confirm = document.getElementById('regConfirm').value;
 
             if (pass !== confirm) {
-                showAuthToast('Passwords do not match!', 'warning', '⚠️');
+                showToast('Passwords do not match!', 'warning', '⚠️');
                 return;
             }
 
+            // Save name for personalization
+            localStorage.setItem('loggedInUser', name);
+
             if (window.confetti) {
-                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#1a6b8a', '#22d3ee'] });
             }
-            showAuthToast(`Registration successful! Please login.`, 'success', '🎊');
+            showToast(`Welcome ${name}! Redirecting...`, 'success', '🎊');
             setTimeout(() => {
                 window.location.href = 'login.html';
             }, 1500);
         }
 
-        function showAuthToast(msg, type, icon) {
+        function showToast(msg, type, icon) {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
             toast.className = `toast ${type}`;
-            toast.innerHTML = `<span style="font-size:18px">${icon}</span> <span>${msg}</span>`;
+            toast.innerHTML = `<span>${icon}</span> <span>${msg}</span>`;
             container.appendChild(toast);
             setTimeout(() => {
-                toast.classList.add('fade-out');
-                toast.addEventListener('animationend', () => toast.remove());
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
             }, 3000);
         }
     </script>

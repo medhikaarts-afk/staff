@@ -3,39 +3,193 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medhika Arts — Login</title>
+    <title>Srijes — Staff Login</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary: #1a6b8a;
+            --primary-light: #e6f1f5;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            color: var(--text-main);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 16px;
+        }
+
+        .brand-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: #8B0000;
+            margin-bottom: 4px;
+        }
+
+        .brand-sub {
+            font-size: 14px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 15px;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 107, 138, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .footer-links {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .footer-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .toast {
+            background: white;
+            color: var(--text-main);
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
 </head>
-<body class="auth-body">
-    <div class="login-screen">
-        <div class="login-card card">
-            <div class="brand-header" style="text-align: center; margin-bottom: 24px;">
-                <div class="brand-icon" style="width: 60px; height: 60px; font-size: 28px; margin: 0 auto 16px;">✦</div>
-                <div class="brand-name" style="font-size: 28px; color: var(--primary); font-family: 'Playfair Display', serif;">Medhika Arts</div>
-                <div class="brand-sub" style="color: var(--muted); font-size: 14px;">Staff Portal Login</div>
-            </div>
-            <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();">
-                <div style="display: flex; flex-direction: column; gap: 18px;">
-                    <div class="form-group">
-                        <label style="font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; display: block;">Email / Username</label>
-                        <input type="text" id="loginUser" class="form-input" placeholder="priya@medhika.in" required style="padding: 12px;" />
-                    </div>
-                    <div class="form-group">
-                        <label style="font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; display: block;">Password</label>
-                        <input type="password" id="loginPass" class="form-input" placeholder="••••••••" required style="padding: 12px;" />
-                    </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
-                        <label class="checkbox-item" style="font-size: 12px; color: var(--muted); cursor: pointer;">
-                            <input type="checkbox" checked /> Remember me
-                        </label>
-                        <a href="#" style="font-size: 12px; color: var(--primary); text-decoration: none; font-weight: 600;">Forgot Password?</a>
-                    </div>
-                    <button type="submit" class="btn-primary ripple" style="width: 100%; margin-top: 10px; padding: 14px; font-weight: 700; font-size: 15px;">Login to Dashboard</button>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="brand-header">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+                        <path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M12,20c-4.41,0-8-3.59-8-8c0-4.41,3.59-8,8-8s8,3.59,8,8 C20,16.41,16.41,20,12,20z M12,6c-1.94,0-3.5,1.56-3.5,3.5S10.06,13,12,13s3.5-1.56,3.5-3.5S13.94,6,12,6z M12,17 c-2.33,0-4.31-1.46-5.11-3.5c0.02-0.01,0.06-0.03,0.09-0.05C7.55,13.19,8.45,13,9.5,13h5c1.05,0,1.95,0.19,2.51,0.45 c0.03,0.02,0.07,0.04,0.09,0.05C16.31,15.54,14.33,17,12,17z"/>
+                    </svg>
                 </div>
+                <h1 class="brand-name">Srijes</h1>
+                <p class="brand-sub">A Complete Beauty Destination For Women</p>
+            </div>
+
+            <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();">
+                <div class="form-group">
+                    <label class="form-label">Phone or Email</label>
+                    <input type="text" id="userInput" class="form-input" placeholder="e.g. Priya Sharma" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="passInput" class="form-input" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="login-btn">Log In</button>
             </form>
-            <div style="text-align: center; margin-top: 28px; font-size: 14px; color: var(--muted);">
-                Don't have an account? <a href="register.html" style="color: var(--primary); text-decoration: none; font-weight: 700;">Join the Team</a>
+
+            <div class="footer-links">
+                Don't have an account? <a href="register.html">Sign Up</a>
             </div>
         </div>
     </div>
@@ -44,26 +198,24 @@
 
     <script>
         function handleLogin() {
-            const user = document.getElementById('loginUser').value;
-            const pass = document.getElementById('loginPass').value;
-            
-            // In a real app, you'd validate credentials here
-            showAuthToast(`Signing you in...`, 'success', '🔐');
-            
+            const user = document.getElementById('userInput').value;
+            // Save to localStorage for the dashboard to use
+            localStorage.setItem('loggedInUser', user);
+            showToast(`Welcome back, ${user}!`, 'success', '👋');
             setTimeout(() => {
                 window.location.href = 'index.html';
-            }, 1200);
+            }, 1000);
         }
 
-        function showAuthToast(msg, type, icon) {
+        function showToast(msg, type, icon) {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
             toast.className = `toast ${type}`;
-            toast.innerHTML = `<span style="font-size:18px">${icon}</span> <span>${msg}</span>`;
+            toast.innerHTML = `<span>${icon}</span> <span>${msg}</span>`;
             container.appendChild(toast);
             setTimeout(() => {
-                toast.classList.add('fade-out');
-                toast.addEventListener('animationend', () => toast.remove());
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
             }, 3000);
         }
     </script>
