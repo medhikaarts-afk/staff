@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medhika Arts — Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+    <div class="login-screen">
+        <div class="login-card card">
+            <div class="brand-header" style="text-align: center; margin-bottom: 24px;">
+                <div class="brand-icon" style="width: 60px; height: 60px; font-size: 28px; margin: 0 auto 16px;">✦</div>
+                <div class="brand-name" style="font-size: 28px; color: var(--primary); font-family: 'Playfair Display', serif;">Medhika Arts</div>
+                <div class="brand-sub" style="color: var(--muted); font-size: 14px;">Staff Portal Login</div>
+            </div>
+            <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();">
+                <div style="display: flex; flex-direction: column; gap: 18px;">
+                    <div class="form-group">
+                        <label style="font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; display: block;">Email / Username</label>
+                        <input type="text" id="loginUser" class="form-input" placeholder="priya@medhika.in" required style="padding: 12px;" />
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; display: block;">Password</label>
+                        <input type="password" id="loginPass" class="form-input" placeholder="••••••••" required style="padding: 12px;" />
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                        <label class="checkbox-item" style="font-size: 12px; color: var(--muted); cursor: pointer;">
+                            <input type="checkbox" checked /> Remember me
+                        </label>
+                        <a href="#" style="font-size: 12px; color: var(--primary); text-decoration: none; font-weight: 600;">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="btn-primary ripple" style="width: 100%; margin-top: 10px; padding: 14px; font-weight: 700; font-size: 15px;">Login to Dashboard</button>
+                </div>
+            </form>
+            <div style="text-align: center; margin-top: 28px; font-size: 14px; color: var(--muted);">
+                Don't have an account? <a href="register.html" style="color: var(--primary); text-decoration: none; font-weight: 700;">Join the Team</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        function handleLogin() {
+            const user = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+            
+            // In a real app, you'd validate credentials here
+            showAuthToast(`Signing you in...`, 'success', '🔐');
+            
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1200);
+        }
+
+        function showAuthToast(msg, type, icon) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span style="font-size:18px">${icon}</span> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                toast.addEventListener('animationend', () => toast.remove());
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

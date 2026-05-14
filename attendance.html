@@ -1,0 +1,671 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GlowSuite — Staff Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">✦</div>
+        <div>
+          <div class="brand-name">Medhika Arts</div>
+        </div>
+        <button class="close-btn" id="closeSidebar" onclick="closeSidebar()">
+          ✕
+        </button>
+      </div>
+
+    <div class="staff-badge">
+      <div class="staff-avatar-sm" id="sidebarAvatar">PS</div>
+      <div class="staff-badge-info">
+        <div class="staff-badge-name" id="sidebarName">Priya Sharma</div>
+        <div class="staff-badge-role" id="sidebarRole">
+          Senior Stylist · 9AM–6PM
+        </div>
+      </div>
+      <div class="status-dot active" id="sidebarDot"></div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item ripple" onclick="window.location.href='index.html'">
+        <span class="nav-icon">⊞</span> My Dashboard
+        <span class="nav-dot"></span>
+      </button>
+      <button class="nav-item ripple" onclick="window.location.href='schedule.html'">
+        <span class="nav-icon">📅</span> My Schedule
+      </button>
+      <button class="nav-item ripple active" onclick="window.location.href='attendance.html'">
+        <span class="nav-icon">🕐</span> Attendance
+      </button>
+      <button class="nav-item ripple" onclick="window.location.href='clients.html'">
+        <span class="nav-icon">👥</span> Client Records
+      </button>
+
+      <button class="nav-item ripple" onclick="window.location.href='leave.html'">
+        <span class="nav-icon">📋</span> Leave Requests
+      </button>
+      <button class="nav-item ripple" onclick="openInventoryModal()">
+        <span class="nav-icon">📦</span> Request Supplies
+      </button>
+      <button class="nav-item ripple" onclick="openCheatSheetModal()">
+        <span class="nav-icon">📖</span> Service Menu
+      </button>
+      <button class="nav-item ripple" onclick="window.location.href='register.html'">
+        <span class="nav-icon">📝</span> Register Profile
+      </button>
+    </nav>
+
+      <button class="nav-item ripple" onclick="logout()" style="margin-top: 10px; color: #e74c3c; border-top: 1px solid var(--border); padding-top: 15px;">
+        <span class="nav-icon">🚪</span> Logout
+      </button>
+    
+  </aside>
+
+  <!-- OVERLAY -->
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- MAIN -->
+  <div class="main-wrap">
+    <!-- HEADER -->
+    <header class="topbar">
+      <button class="menu-btn" onclick="openSidebar()">☰</button>
+      <div class="topbar-info">
+        <div class="topbar-title">Staff Dashboard</div>
+        <div class="topbar-date" id="todayDate"></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="status-badge active ripple" id="headerStatus" onclick="toggleBreak()" style="border: none; cursor: pointer" title="Click to start/end break">
+          ● On Duty
+        </button>
+        <button class="icon-btn" onclick="toggleDark()" title="Toggle theme">
+          🌙
+        </button>
+        <div style="position: relative">
+          <button class="icon-btn notif-btn" onclick="toggleNotifPanel()">
+            🔔<span class="notif-dot"></span>
+          </button>
+          <div class="notif-panel hidden" id="notifPanel">
+            <div class="notif-header">Notifications</div>
+            <div class="notif-body">
+              <div class="notif-item">
+                <span class="notif-icon success">✅</span>
+                <div>
+                  <strong>Leave Approved</strong><br>Your leave for 20th May
+                  is approved.
+                </div>
+              </div>
+              <div class="notif-item">
+                <span class="notif-icon warning">📅</span>
+                <div>
+                  <strong>Next Client</strong><br>Divya is arriving in 15
+                  mins.
+                </div>
+              </div>
+              <div class="notif-item">
+                <span class="notif-icon primary">⭐</span>
+                <div>
+                  <strong>New Review</strong><br>Anika left you a 5-star
+                  review!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="header-profile">
+          <div class="staff-avatar-sm" id="headerAvatar">PS</div>
+          <div class="header-profile-info">
+            <div class="hp-name" id="headerName">Priya Sharma</div>
+            <div class="hp-role" id="headerRole">Senior Stylist</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="content">
+      <!-- PAGE HEADING -->
+      <div class="page-heading">
+        <div>
+          <h1 class="greeting" id="greeting">Good afternoon, Priya ✨</h1>
+          <p class="shift-line">
+            Your shift today:
+            <strong id="shiftLine">9:00 AM – 6:00 PM</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- SECTIONS CONTAINER -->
+      <div id="dashboardSection" class="content-section">
+        <!-- ATTENDANCE SUMMARY -->
+        <div class="att-summary-grid">
+          <div class="card att-stat-card">
+            <div class="stat-icon" style="background: var(--success-bg); color: var(--success);">📅</div>
+            <div class="stat-info">
+              <div class="stat-label">Present</div>
+              <div class="stat-value" id="summaryPresent">0</div>
+            </div>
+          </div>
+          <div class="card att-stat-card">
+            <div class="stat-icon" style="background: var(--danger-bg); color: var(--danger);">✖</div>
+            <div class="stat-info">
+              <div class="stat-label">Absent</div>
+              <div class="stat-value" id="summaryAbsent">0</div>
+            </div>
+          </div>
+          <div class="card att-stat-card">
+            <div class="stat-icon" style="background: var(--warning-bg); color: var(--warning);">🕒</div>
+            <div class="stat-info">
+              <div class="stat-label">Late</div>
+              <div class="stat-value" id="summaryLate">0</div>
+            </div>
+          </div>
+          <div class="card att-stat-card">
+            <div class="stat-icon" style="background: var(--muted-bg); color: var(--muted);">🏖</div>
+            <div class="stat-info">
+              <div class="stat-label">Holidays</div>
+              <div class="stat-value" id="summaryHoliday">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN GRID -->
+      <div class="main-grid">
+        <!-- LEFT COLUMN -->
+        <div class="left-col">
+          <!-- APPOINTMENT TIMELINE -->
+          
+
+          <!-- PERFORMANCE CHART -->
+          
+
+          <!-- ATTENDANCE CALENDAR -->
+          <div class="card">
+            <div class="card-head">
+              <div style="flex: 1;">
+                <div class="card-title">Attendance History</div>
+                <div class="card-sub">Select month and year to view records</div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <select id="calMonth" class="btn-action" style="padding: 4px 8px; font-size: 13px;" onchange="renderFullCalendar()">
+                  <option value="0">January</option>
+                  <option value="1">February</option>
+                  <option value="2">March</option>
+                  <option value="3">April</option>
+                  <option value="4" selected>May</option>
+                  <option value="5">June</option>
+                  <option value="6">July</option>
+                  <option value="7">August</option>
+                  <option value="8">September</option>
+                  <option value="9">October</option>
+                  <option value="10">November</option>
+                  <option value="11">December</option>
+                </select>
+                <select id="calYear" class="btn-action" style="padding: 4px 8px; font-size: 13px;" onchange="renderFullCalendar()">
+                  <option value="2020">2020</option>
+                  <option value="2021">2021</option>
+                  <option value="2022">2022</option>
+                  <option value="2023">2023</option>
+                  <option value="2024">2024</option>
+                  <option value="2025">2025</option>
+                  <option value="2026" selected>2026</option>
+                </select>
+              </div>
+            </div>
+            <div style="padding: 10px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 15px; background: var(--muted-bg); font-size: 12px;">
+              <div style="display: flex; align-items: center; gap: 6px;"><span class="att-dot present"></span> Present</div>
+              <div style="display: flex; align-items: center; gap: 6px;"><span class="att-dot late"></span> Late</div>
+              <div style="display: flex; align-items: center; gap: 6px;"><span class="att-dot absent"></span> Absent</div>
+              <div style="display: flex; align-items: center; gap: 6px;"><span class="att-dot holiday"></span> Holiday</div>
+            </div>
+            <div class="cal-days-header">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="att-bar-wrap">
+              <div class="att-bar-label">
+                <span>Monthly Attendance Rate</span>
+                <span id="attRate">91%</span>
+              </div>
+              <div class="att-bar">
+                <div class="att-bar-seg present" id="attPresent" style="width: 72%"></div>
+                <div class="att-bar-seg late" id="attLate" style="width: 10%"></div>
+                <div class="att-bar-seg absent" id="attAbsent" style="width: 3%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-col">
+          <!-- PROFILE CARD -->
+          <div class="profile-card" id="profileCard">
+            <div class="profile-hero">
+              <div class="profile-avatar" id="profileAvatar">PS</div>
+              <div class="profile-hero-info">
+                <div class="profile-name" id="profileName">Priya Sharma</div>
+                <div class="profile-role" id="profileRole">
+                  Senior Stylist
+                </div>
+                <div class="profile-badges">
+                  <span class="badge badge-white" id="profileStatus">● On Duty</span>
+                  <span class="badge badge-white">⭐ 4.9</span>
+                </div>
+              </div>
+            </div>
+            <div class="profile-shift-box">
+              <div class="profile-shift-row">
+                <span>⏱</span><b>Shift:</b><span id="pShift">9:00 AM – 6:00 PM</span>
+              </div>
+              <div class="profile-shift-row" id="pCurrentRow">
+                <span>👤</span><b>Serving:</b><span id="pCurrent">Divya Reddy</span>
+              </div>
+              <div class="profile-shift-row" id="pNextRow">
+                <span>📅</span><b>Next:</b><span id="pNext">Tara Joshi at 14:00</span>
+              </div>
+            </div>
+            <div class="profile-body">
+              <div class="profile-detail-row">
+                <span class="pd-icon">📞</span><span id="pPhone">9876543210</span>
+                <span class="pd-icon">📧</span><span id="pEmail">priya@glowsuite.in</span>
+              </div>
+              <div class="specialties-label">Specialties</div>
+              <div class="specialties" id="specialties"></div>
+            </div>
+          </div>
+
+          <!-- LEAVE REQUESTS -->
+          
+
+          <!-- PAYSLIP -->
+          
+        </div>
+      </div>
+
+      <div class="footer-note">GlowSuite Salon Suite · Staff Portal</div>
+      </div> <!-- End dashboardSection -->
+
+    </main>
+  </div>
+
+  <!-- CALENDAR MODAL -->
+  <div class="modal-overlay hidden" id="calModalOverlay" onclick="closeCalModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="calModalTitle">Attendance Details</h3>
+        <button class="close-btn" style="display: block" onclick="closeCalModal()">
+          ✕
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="calModalContent"></div>
+        <button class="btn-outline ripple" style="width: 100%; margin-top: 16px" onclick="showToast('Dispute raised successfully!', 'warning', '✋')">
+          Raise a Dispute
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD APPOINTMENT MODAL -->
+  <div class="modal-overlay hidden" id="addAptModalOverlay" onclick="closeAddAptModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3>Add Appointment</h3>
+        <button class="close-btn" style="display: block" onclick="closeAddAptModal()">
+          ✕
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div>
+            <label style="font-size: 12px; color: var(--muted); font-weight: 600">Client Name</label>
+            <input type="text" id="newAptClient" class="form-input" placeholder="E.g. Aditi Sharma" style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid var(--border);
+                  border-radius: 6px;
+                  background: var(--muted-bg);
+                  color: var(--fg);
+                  margin-top: 4px;
+                ">
+          </div>
+          <div>
+            <label style="font-size: 12px; color: var(--muted); font-weight: 600">Phone Number</label>
+            <input type="text" id="newAptPhone" class="form-input" placeholder="10-digit number" style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid var(--border);
+                  border-radius: 6px;
+                  background: var(--muted-bg);
+                  color: var(--fg);
+                  margin-top: 4px;
+                ">
+          </div>
+          <div>
+            <label style="font-size: 12px; color: var(--muted); font-weight: 600">Service</label>
+            <input type="text" id="newAptService" class="form-input" placeholder="E.g. Haircut" style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid var(--border);
+                  border-radius: 6px;
+                  background: var(--muted-bg);
+                  color: var(--fg);
+                  margin-top: 4px;
+                ">
+          </div>
+          <div style="display: flex; gap: 12px">
+            <div style="flex: 1">
+              <label style="font-size: 12px; color: var(--muted); font-weight: 600">Time</label>
+              <input type="time" id="newAptTime" class="form-input" style="
+                    width: 100%;
+                    padding: 8px;
+                    border: 1px solid var(--border);
+                    border-radius: 6px;
+                    background: var(--muted-bg);
+                    color: var(--fg);
+                    margin-top: 4px;
+                  ">
+            </div>
+            <div style="flex: 1">
+              <label style="font-size: 12px; color: var(--muted); font-weight: 600">Duration (min)</label>
+              <input type="number" id="newAptDuration" class="form-input" value="60" style="
+                    width: 100%;
+                    padding: 8px;
+                    border: 1px solid var(--border);
+                    border-radius: 6px;
+                    background: var(--muted-bg);
+                    color: var(--fg);
+                    margin-top: 4px;
+                  ">
+            </div>
+          </div>
+          <button class="btn-primary ripple" style="width: 100%; margin-top: 12px; padding: 10px" onclick="submitNewAppointment()">
+            Save Appointment
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ADD APPOINTMENT MODAL -->
+  <div class="modal-overlay hidden" id="addAptModalOverlay" onclick="closeAddAptModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3>Add Appointment</h3>
+        <button class="close-btn" style="display: block" onclick="closeAddAptModal()">
+          ✕
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div>
+            <label style="font-size: 12px; color: var(--muted); font-weight: 600">Client Name</label>
+            <input type="text" id="newAptClient" class="form-input" placeholder="E.g. Aditi Sharma" style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid var(--border);
+                  border-radius: 6px;
+                  background: var(--muted-bg);
+                  color: var(--fg);
+                  margin-top: 4px;
+                ">
+          </div>
+          <div>
+            <label style="font-size: 12px; color: var(--muted); font-weight: 600">Phone Number</label>
+            <input type="text" id="newAptPhone" class="form-input" placeholder="10-digit number" style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid var(--border);
+                  border-radius: 6px;
+                  background: var(--muted-bg);
+                  color: var(--fg);
+                  margin-top: 4px;
+                ">
+          </div>
+          <div>
+            <label style="font-size: 12px; color: var(--muted); font-weight: 600">Service</label>
+            <input type="text" id="newAptService" class="form-input" placeholder="E.g. Haircut" style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid var(--border);
+                  border-radius: 6px;
+                  background: var(--muted-bg);
+                  color: var(--fg);
+                  margin-top: 4px;
+                ">
+          </div>
+          <div style="display: flex; gap: 12px">
+            <div style="flex: 1">
+              <label style="font-size: 12px; color: var(--muted); font-weight: 600">Time</label>
+              <input type="time" id="newAptTime" class="form-input" style="
+                    width: 100%;
+                    padding: 8px;
+                    border: 1px solid var(--border);
+                    border-radius: 6px;
+                    background: var(--muted-bg);
+                    color: var(--fg);
+                    margin-top: 4px;
+                  ">
+            </div>
+            <div style="flex: 1">
+              <label style="font-size: 12px; color: var(--muted); font-weight: 600">Duration (min)</label>
+              <input type="number" id="newAptDuration" class="form-input" value="60" style="
+                    width: 100%;
+                    padding: 8px;
+                    border: 1px solid var(--border);
+                    border-radius: 6px;
+                    background: var(--muted-bg);
+                    color: var(--fg);
+                    margin-top: 4px;
+                  ">
+            </div>
+          </div>
+          <button class="btn-primary ripple" style="width: 100%; margin-top: 12px; padding: 10px" onclick="submitNewAppointment()">
+            Save Appointment
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BREAK MODAL -->
+  <div class="modal-overlay hidden" id="breakModalOverlay" onclick="closeBreakModal()">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width: 300px">
+      <div class="modal-head">
+        <h3>Start Break</h3>
+        <button class="close-btn" style="display: block" onclick="closeBreakModal()">
+          ✕
+        </button>
+      </div>
+      <div class="modal-body">
+        <label style="font-size: 12px; color: var(--muted); font-weight: 600">Break Duration (mins)</label>
+        <input type="number" id="breakDurationInput" class="form-input" value="15" style="
+              width: 100%;
+              padding: 8px;
+              border: 1px solid var(--border);
+              border-radius: 6px;
+              background: var(--muted-bg);
+              color: var(--fg);
+              margin-top: 4px;
+              margin-bottom: 12px;
+            ">
+        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+          <button class="btn-outline btn-sm ripple" style="flex: 1" onclick="document.getElementById('breakDurationInput').value=15; startBreak()">15m</button>
+          <button class="btn-outline btn-sm ripple" style="flex: 1" onclick="document.getElementById('breakDurationInput').value=30; startBreak()">30m</button>
+          <button class="btn-outline btn-sm ripple" style="flex: 1" onclick="document.getElementById('breakDurationInput').value=45; startBreak()">45m</button>
+        </div>
+        <button class="btn-primary ripple" style="width: 100%; padding: 10px" onclick="startBreak()">
+          Start Custom Timer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY MODAL -->
+  <div class="modal-overlay hidden" id="inventoryModalOverlay" onclick="closeInventoryModal()">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width: 400px">
+      <div class="modal-head">
+        <h3>Request Supplies</h3>
+        <button class="close-btn" style="display: block" onclick="closeInventoryModal()">
+          ✕
+        </button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div>
+            <label style="font-size: 12px; color: var(--muted); font-weight: 600">Select Item</label>
+            <select id="invItem" class="form-input" style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid var(--border);
+                  border-radius: 6px;
+                  background: var(--muted-bg);
+                  color: var(--fg);
+                  margin-top: 4px;
+                ">
+              <option value="Olaplex">Olaplex</option>
+              <option value="Shampoo">Shampoo</option>
+              <option value="Gloves">Gloves</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 12px; color: var(--muted); font-weight: 600">Quantity Needed</label>
+            <input type="number" id="invQty" class="form-input" value="1" min="1" style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid var(--border);
+                  border-radius: 6px;
+                  background: var(--muted-bg);
+                  color: var(--fg);
+                  margin-top: 4px;
+                ">
+          </div>
+          <div>
+            <label style="font-size: 12px; color: var(--muted); font-weight: 600">Station / Room</label>
+            <input type="text" id="invStation" class="form-input" placeholder="e.g., Station 4" style="
+                  width: 100%;
+                  padding: 8px;
+                  border: 1px solid var(--border);
+                  border-radius: 6px;
+                  background: var(--muted-bg);
+                  color: var(--fg);
+                  margin-top: 4px;
+                ">
+          </div>
+          <button class="btn-primary ripple" style="width: 100%; margin-top: 8px; padding: 10px" onclick="submitInventoryRequest()">
+            Send Request
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+  <!-- SERVICE MENU CHEAT SHEET MODAL -->
+  <div class="modal-overlay hidden" id="cheatSheetModalOverlay" onclick="closeCheatSheetModal()">
+    <div class="modal-box" onclick="event.stopPropagation()" style="max-width: 600px; width:90%;">
+      <div class="modal-head">
+        <h3>Service &amp; Price Menu</h3>
+        <button class="close-btn" style="display: block" onclick="closeCheatSheetModal()">✕</button>
+      </div>
+      <div class="modal-body" style="padding:16px;">
+        <input type="text" id="cheatSheetSearch" class="form-input" placeholder="Search services..." onkeyup="filterCheatSheet()" style="width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); margin-bottom: 16px;">
+
+        <div style="max-height: 400px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+            <thead style="background: var(--muted-bg); position: sticky; top: 0;">
+              <tr>
+                <th style="padding: 12px 16px; border-bottom: 1px solid var(--border);">Service</th>
+                <th style="padding: 12px 16px; border-bottom: 1px solid var(--border);">Duration</th>
+                <th style="padding: 12px 16px; border-bottom: 1px solid var(--border);">Price (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="cheatSheetBody">
+              <tr class="cs-row">
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight:600;">Haircut +
+                  Styling</td>
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); color:var(--muted);">45 mins</td>
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border);">800</td>
+              </tr>
+              <tr class="cs-row">
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight:600;">Balayage + Cut
+                </td>
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); color:var(--muted);">120 mins
+                </td>
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border);">4,200</td>
+              </tr>
+              <tr class="cs-row">
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight:600;">Root Touch-up
+                </td>
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); color:var(--muted);">60 mins</td>
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border);">1,500</td>
+              </tr>
+              <tr class="cs-row">
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight:600;">Keratin
+                  Treatment</td>
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); color:var(--muted);">150 mins
+                </td>
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border);">6,500</td>
+              </tr>
+              <tr class="cs-row">
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight:600;">Blow Dry</td>
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); color:var(--muted);">30 mins</td>
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border);">500</td>
+              </tr>
+              <tr class="cs-row">
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight:600;">Hair Spa</td>
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); color:var(--muted);">45 mins</td>
+                <td style="padding: 12px 16px; border-bottom: 1px solid var(--border);">900</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAFF CHAT FAB & WINDOW -->
+  <button class="chat-fab ripple" onclick="toggleStaffChat()">💬</button>
+  <div class="chat-window hidden" id="staffChatWindow">
+    <div class="chat-header">
+      <div style="font-weight: 600">Reception Desk</div>
+      <button class="close-btn" style="display: block" onclick="toggleStaffChat()">
+        ✕
+      </button>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="chat-msg received">
+        Hi! Let us know if you need anything.
+      </div>
+    </div>
+    <div class="chat-quick-replies">
+      <button class="btn-outline btn-sm ripple" onclick="sendChatMessage('Running 10 mins late')">
+        10 mins late
+      </button>
+      <button class="btn-outline btn-sm ripple" onclick="sendChatMessage('Client arrived?')">
+        Client arrived?
+      </button>
+      <button class="btn-outline btn-sm ripple" onclick="sendChatMessage('Need help at station')">
+        Need help
+      </button>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="Type message..." onkeypress="if (event.key === 'Enter') sendChatMessage(this.value);">
+      <button class="btn-primary ripple" onclick="sendChatMessage(document.getElementById('chatInput').value)">
+        ➤
+      </button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+
+
+</body></html>

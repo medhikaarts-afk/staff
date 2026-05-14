@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medhika Arts — Registration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+    <div class="login-screen">
+        <div class="registration-card card" style="max-width: 600px; padding: 40px;">
+            <div class="brand-header" style="text-align: center; margin-bottom: 32px;">
+                <div class="brand-icon" style="width: 50px; height: 50px; font-size: 24px; margin: 0 auto 12px;">✦</div>
+                <div class="brand-name" style="font-size: 24px; color: var(--primary); font-family: 'Playfair Display', serif;">Medhika Arts</div>
+                <div class="brand-sub" style="color: var(--muted); font-size: 14px;">Staff Onboarding</div>
+            </div>
+            
+            <form id="registrationForm" onsubmit="event.preventDefault(); handleRegister();">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="regName" class="form-input" placeholder="e.g. Priya Sharma" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Professional Role</label>
+                        <select id="regRole" class="form-input">
+                            <option value="Senior Stylist">Senior Stylist</option>
+                            <option value="Junior Stylist">Junior Stylist</option>
+                            <option value="Makeup Artist">Makeup Artist</option>
+                            <option value="Nail Technician">Nail Technician</option>
+                            <option value="Salon Manager">Salon Manager</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="regPhone" class="form-input" placeholder="98765 XXXXX" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="regEmail" class="form-input" placeholder="priya@medhika.in" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Create Password</label>
+                        <input type="password" id="regPass" class="form-input" placeholder="••••••••" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="regConfirm" class="form-input" placeholder="••••••••" required />
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Professional Bio</label>
+                        <textarea id="regBio" class="form-input" rows="3" placeholder="Tell us about your experience..."></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Specialties</label>
+                        <div class="specialty-grid">
+                            <label class="checkbox-item"><input type="checkbox" checked /> Haircut</label>
+                            <label class="checkbox-item"><input type="checkbox" /> Hair Color</label>
+                            <label class="checkbox-item"><input type="checkbox" /> Bridal Makeup</label>
+                            <label class="checkbox-item"><input type="checkbox" /> Nail Art</label>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 32px; display: flex; gap: 16px;">
+                    <button type="submit" class="btn-primary ripple" style="flex: 1; padding: 14px; font-weight: 700;">Complete Registration</button>
+                    <a href="login.html" class="btn-outline ripple" style="padding: 14px 24px; text-decoration: none; text-align: center; color: var(--fg);">Back to Login</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        function handleRegister() {
+            const pass = document.getElementById('regPass').value;
+            const confirm = document.getElementById('regConfirm').value;
+
+            if (pass !== confirm) {
+                showAuthToast('Passwords do not match!', 'warning', '⚠️');
+                return;
+            }
+
+            if (window.confetti) {
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+            }
+            showAuthToast(`Registration successful! Please login.`, 'success', '🎊');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
+        }
+
+        function showAuthToast(msg, type, icon) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span style="font-size:18px">${icon}</span> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                toast.addEventListener('animationend', () => toast.remove());
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
