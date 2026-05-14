@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medhika Arts — Account Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-body">
+  <!-- SIDEBAR (Simplified for Settings) -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <div class="brand-name">Medhika Arts</div>
+      </div>
+      <div class="status-dot active"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item ripple" onclick="window.location.href='index.html'">
+        <span class="nav-icon">⊞</span> My Dashboard
+      </button>
+      <button class="nav-item ripple" onclick="window.location.href='schedule.html'">
+        <span class="nav-icon">📅</span> My Schedule
+      </button>
+      <button class="nav-item ripple active">
+        <span class="nav-icon">⚙️</span> Settings
+      </button>
+    </nav>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="menu-btn" onclick="openSidebar()">☰</button>
+      <div class="topbar-info">
+        <div class="topbar-title">Account Settings</div>
+      </div>
+      <div class="header-profile">
+        <div class="staff-avatar-sm" id="headerAvatar">PS</div>
+        <div class="header-profile-info" onclick="logout()" style="cursor: pointer">
+          <div class="hp-name" id="headerName">Priya Sharma</div>
+          <div class="hp-role">Senior Stylist · <span style="color: #e74c3c; font-weight: 600">Logout 🚪</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-heading">
+        <h1 class="greeting">Profile Settings</h1>
+        <p class="shift-line">Manage your professional profile and account security</p>
+      </div>
+
+      <div class="card" style="max-width: 800px; margin: 0 auto; padding: 40px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+          <h3 style="font-family: 'Playfair Display', serif; margin: 0;">My Information</h3>
+          <button type="button" id="editToggleBtn" class="btn-outline ripple" onclick="toggleEditMode()" style="padding: 8px 20px; font-size: 13px;">✏️ Edit Profile</button>
+        </div>
+
+        <form id="settingsForm" onsubmit="event.preventDefault(); saveSettings();">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="setName" class="form-input readonly-style" value="Priya Sharma" readonly required />
+            </div>
+            <div class="form-group">
+              <label>Professional Role</label>
+              <input type="text" id="setRoleText" class="form-input readonly-style" value="Senior Stylist" readonly />
+              <select id="setRole" class="form-input hidden">
+                <option value="Senior Stylist">Senior Stylist</option>
+                <option value="Junior Stylist">Junior Stylist</option>
+                <option value="Makeup Artist">Makeup Artist</option>
+                <option value="Nail Technician">Nail Technician</option>
+                <option value="Salon Manager">Salon Manager</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" id="setPhone" class="form-input readonly-style" value="98765 43210" readonly required />
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="setEmail" class="form-input readonly-style" value="priya@medhika.in" readonly required />
+            </div>
+            
+            <div class="form-group full-width" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 20px;">
+              <h3 style="margin-bottom: 15px; font-family: 'Playfair Display', serif;">Security</h3>
+            </div>
+
+            <div class="form-group">
+              <label>New Password</label>
+              <input type="password" id="setPass" class="form-input readonly-style" placeholder="********" readonly />
+            </div>
+            <div class="form-group">
+              <label>Confirm Password</label>
+              <input type="password" id="setConfirm" class="form-input readonly-style" placeholder="********" readonly />
+            </div>
+
+            <div class="form-group full-width" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 20px;">
+              <h3 style="margin-bottom: 15px; font-family: 'Playfair Display', serif;">Professional Details</h3>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Professional Bio</label>
+              <textarea id="setBio" class="form-input readonly-style" rows="4" readonly>Senior stylist with over 8 years of experience in bridal makeup and advanced hair coloring techniques. Passionate about creating unique looks for every client.</textarea>
+            </div>
+            
+            <div class="form-group full-width">
+              <label>My Specialties</label>
+              <div class="specialty-grid" id="specialtyContainer">
+                <label class="checkbox-item"><input type="checkbox" checked disabled /> Haircut</label>
+                <label class="checkbox-item"><input type="checkbox" checked disabled /> Hair Color</label>
+                <label class="checkbox-item"><input type="checkbox" checked disabled /> Bridal Makeup</label>
+                <label class="checkbox-item"><input type="checkbox" disabled /> Nail Art</label>
+                <label class="checkbox-item"><input type="checkbox" disabled /> Skin Treatments</label>
+              </div>
+            </div>
+          </div>
+
+          <div id="formActions" class="hidden" style="margin-top: 40px; display: flex; gap: 16px; justify-content: flex-end;">
+            <button type="button" class="btn-outline ripple" onclick="toggleEditMode()" style="padding: 12px 30px;">Cancel</button>
+            <button type="submit" class="btn-primary ripple" style="padding: 12px 40px; font-weight: 700;">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <style>
+    .readonly-style {
+      background: transparent !important;
+      border-color: transparent !important;
+      padding-left: 0 !important;
+      font-weight: 600;
+      color: var(--primary) !important;
+      cursor: default;
+    }
+    .readonly-style::placeholder {
+      color: transparent;
+    }
+    .hidden { display: none !important; }
+  </style>
+
+  <div id="toastContainer" class="toast-container"></div>
+  
+  <script src="app.js"></script>
+  <script>
+    let isEditMode = false;
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const inputs = document.querySelectorAll('.form-input');
+      const checkboxes = document.querySelectorAll('#specialtyContainer input');
+      const toggleBtn = document.getElementById('editToggleBtn');
+      const actions = document.getElementById('formActions');
+      const roleText = document.getElementById('setRoleText');
+      const roleSelect = document.getElementById('setRole');
+
+      inputs.forEach(input => {
+        if (input.id === 'setRole' || input.id === 'setRoleText') return;
+        input.readOnly = !isEditMode;
+        input.classList.toggle('readonly-style', !isEditMode);
+      });
+
+      checkboxes.forEach(cb => cb.disabled = !isEditMode);
+      
+      roleText.classList.toggle('hidden', isEditMode);
+      roleSelect.classList.toggle('hidden', !isEditMode);
+      
+      toggleBtn.classList.toggle('hidden', isEditMode);
+      actions.classList.toggle('hidden', !isEditMode);
+
+      if (isEditMode) {
+        document.getElementById('setPass').placeholder = "Leave blank to keep current";
+        document.getElementById('setConfirm').placeholder = "Confirm new password";
+      } else {
+        document.getElementById('setPass').placeholder = "********";
+        document.getElementById('setConfirm').placeholder = "********";
+      }
+    }
+
+    function saveSettings() {
+      const pass = document.getElementById('setPass').value;
+      const confirm = document.getElementById('setConfirm').value;
+
+      if (pass && pass !== confirm) {
+        showToast("Passwords do not match!", "warning", "⚠️");
+        return;
+      }
+
+      // Update the display role
+      document.getElementById('setRoleText').value = document.getElementById('setRole').value;
+
+      showToast("Settings saved successfully!", "success", "✨");
+      
+      const newName = document.getElementById('setName').value;
+      document.getElementById('headerName').textContent = newName;
+      
+      toggleEditMode(); // Switch back to view mode
+    }
+  </script>
+</body>
+</html>

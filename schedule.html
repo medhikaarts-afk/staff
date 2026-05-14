@@ -55,15 +55,12 @@
       <button class="nav-item ripple" onclick="openCheatSheetModal()">
         <span class="nav-icon">📖</span> Service Menu
       </button>
-      <button class="nav-item ripple" onclick="window.location.href='register.html'">
-        <span class="nav-icon">📝</span> Register Profile
+      <button class="nav-item ripple" onclick="window.location.href='settings.html'">
+        <span class="nav-icon">⚙️</span> Settings
       </button>
     </nav>
 
-      <button class="nav-item ripple" onclick="logout()" style="margin-top: 10px; color: #e74c3c; border-top: 1px solid var(--border); padding-top: 15px;">
-        <span class="nav-icon">🚪</span> Logout
-      </button>
-    
+     
   </aside>
 
   <!-- OVERLAY -->
@@ -118,9 +115,9 @@
         </div>
         <div class="header-profile">
           <div class="staff-avatar-sm" id="headerAvatar">PS</div>
-          <div class="header-profile-info">
+          <div class="header-profile-info" onclick="logout()" style="cursor: pointer" title="Click to Logout">
             <div class="hp-name" id="headerName">Priya Sharma</div>
-            <div class="hp-role" id="headerRole">Senior Stylist</div>
+            <div class="hp-role"><span id="headerRole">Senior Stylist</span> · <span style="color: #e74c3c; font-weight: 600">Logout 🚪</span></div>
           </div>
         </div>
       </div>
@@ -153,22 +150,20 @@
             <div class="card-head" style="align-items: center">
               <div>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                  <div class="card-title">Today's Appointments</div>
-                  <span class="live-dot-container" title="Live sync active">
-                    <span class="live-dot"></span>
-                    <span class="live-text">LIVE</span>
-                  </span>
-                </div>
-                <div class="card-sub" id="aptSub">Syncing with reception...</div>
+            <div class="card-head">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <h3>Today's Appointments</h3>
+                <span class="badge-live pulse" style="background:#fee2e2; color:#ef4444; font-size:10px; padding:2px 8px; border-radius:10px; font-weight:700;">● LIVE</span>
               </div>
-              <div style="display: flex; gap: 10px; align-items: center">
-                <span class="badge badge-primary" id="aptUpcoming">1 upcoming</span>
-                <button class="btn-primary ripple" style="padding: 4px 10px; font-size: 12px" onclick="openAddAptModal()">
+              <div style="display: flex; gap: 8px; align-items: center">
+                <span class="badge-blue" id="aptUpcoming">0 upcoming</span>
+                <button class="btn-primary btn-sm ripple" onclick="openAddAptModal()">
                   + Add
                 </button>
               </div>
             </div>
-            <div class="timeline" id="timeline"></div>
+            <div class="card-sub" id="aptSub">Syncing with reception...</div>
+            <div class="timeline" id="timeline" style="margin-top: 15px;"></div>
           </div>
 
           <!-- PERFORMANCE CHART -->

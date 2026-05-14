@@ -56,15 +56,12 @@
       <button class="nav-item ripple" onclick="openCheatSheetModal()">
         <span class="nav-icon">📖</span> Service Menu
       </button>
-      <button class="nav-item ripple" onclick="window.location.href='register.html'">
-        <span class="nav-icon">📝</span> Register Profile
+      <button class="nav-item ripple" onclick="window.location.href='settings.html'">
+        <span class="nav-icon">⚙️</span> Settings
       </button>
     </nav>
 
-      <button class="nav-item ripple" onclick="logout()" style="margin-top: 10px; color: #e74c3c; border-top: 1px solid var(--border); padding-top: 15px;">
-        <span class="nav-icon">🚪</span> Logout
-      </button>
-    
+     
   </aside>
 
   <!-- OVERLAY -->
@@ -119,9 +116,9 @@
         </div>
         <div class="header-profile">
           <div class="staff-avatar-sm" id="headerAvatar">PS</div>
-          <div class="header-profile-info">
+          <div class="header-profile-info" onclick="logout()" style="cursor: pointer" title="Click to Logout">
             <div class="hp-name" id="headerName">Priya Sharma</div>
-            <div class="hp-role" id="headerRole">Senior Stylist</div>
+            <div class="hp-role"><span id="headerRole">Senior Stylist</span> · <span style="color: #e74c3c; font-weight: 600">Logout 🚪</span></div>
           </div>
         </div>
       </div>

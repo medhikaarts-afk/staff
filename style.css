@@ -1256,7 +1256,7 @@ body.dark .topbar {
 }
 
 .profile-shift-box {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--muted-bg);
   margin: 0 20px;
   border-radius: 10px;
   padding: 12px;
@@ -1279,7 +1279,7 @@ body.dark .profile-shift-box {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--fg);
 }
 
 .profile-shift-row b {

@@ -6,6 +6,7 @@ let aptStates = {};
 let serviceCatalog = [];
 let SERVICE_TYPES = { indoor: [], outdoor: [] };
 let allClients = []; // Global client list from db.json
+let currentFilter = ''; // Track active indoor/outdoor filter
 
 // ── INIT ────────────────────────────────────────────────────────
 document.addEventListener("DOMContentLoaded", () => {
@@ -14,10 +15,18 @@ document.addEventListener("DOMContentLoaded", () => {
   loadStaff("priya");
   buildCalendar();
   syncLiveAppointments();
-  // Auto-refresh timeline every minute to update live tracking
+  
+  // Auto-refresh timeline and dashboard card every 30 seconds to update live tracking and "Starts in X mins"
   setInterval(() => {
-    refreshTimeline();
-  }, 60000);
+    const s = STAFF_DATA[currentStaff];
+    if (typeof buildDashboard === 'function') buildDashboard(s);
+    if (typeof refreshTimeline === 'function') refreshTimeline();
+  }, 30000);
+
+  // Sync with db.json every 2 minutes for new appointments
+  setInterval(() => {
+    syncLiveAppointments();
+  }, 120000);
 });
 
 // ── NOTIFICATIONS ───────────────────────────────────────────────
@@ -53,8 +62,12 @@ async function loadServiceCatalog() {
   try {
     const response = await fetch("db.json");
     const data = await response.json();
-    serviceCatalog = data.services || [];
-    allClients = data.clients || []; // Fetch global client list
+    serviceCatalog = (data.services || []).map(s => {
+      if (data.serviceTypes?.indoor?.includes(s.id)) s.type = 'indoor';
+      if (data.serviceTypes?.outdoor?.includes(s.id)) s.type = 'outdoor';
+      return s;
+    });
+    allClients = data.clients || []; 
     SERVICE_TYPES = data.serviceTypes || { indoor: [], outdoor: [] };
     renderServiceMenu();
   } catch (error) {
@@ -68,24 +81,31 @@ async function syncLiveAppointments() {
     const data = await response.json();
     const liveApts = data.appointments || [];
     
-    // Add live appointments to the current staff if they belong to them and aren't already there
     Object.keys(STAFF_DATA).forEach(staffId => {
       const staffApts = STAFF_DATA[staffId].appointments;
-      const newApts = liveApts.filter(la => la.staff === staffId && !staffApts.find(a => a.id === la.id));
+      const remoteApts = liveApts.filter(la => la.staff === staffId);
       
-      if (newApts.length > 0) {
-        STAFF_DATA[staffId].appointments.push(...newApts);
-        // Sort by time
-        STAFF_DATA[staffId].appointments.sort((a, b) => a.time.localeCompare(b.time));
-        
-        // Update states
-        newApts.forEach(a => {
-           if (!aptStates[a.id]) aptStates[a.id] = a.status;
-        });
+      let changed = false;
 
+      remoteApts.forEach(ra => {
+        const localIdx = staffApts.findIndex(la => la.id === ra.id);
+        if (localIdx === -1) {
+          staffApts.push(ra);
+          if (!aptStates[ra.id]) aptStates[ra.id] = ra.status;
+          changed = true;
+        } else {
+          // Update existing if anything changed
+          if (JSON.stringify(staffApts[localIdx]) !== JSON.stringify(ra)) {
+             staffApts[localIdx] = ra;
+             changed = true;
+          }
+        }
+      });
+      
+      if (changed) {
+        staffApts.sort((a, b) => a.time.localeCompare(b.time));
         if (staffId === currentStaff) {
            refreshTimeline();
-           showToast(`Synced ${newApts.length} new bookings!`, "info", "🔔");
         }
       }
     });
@@ -109,7 +129,7 @@ function renderServiceMenu() {
   let html = "";
 
   if (femaleServices.length) {
-    html += `<tr class="cs-category-row"><td colspan="3" style="background: var(--muted-bg); padding: 8px 16px; font-weight: 700; color: #ec4899; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">👩 Female Services</td></tr>`;
+    html += `<tr class="cs-category-row"><td colspan="3" style="background: var(--muted-bg); padding: 8px 16px; font-weight: 700; color: #ec4899; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; cursor:pointer;" onclick="filterLiveAppointments('')">👩 Female Services</td></tr>`;
     html += renderRows(femaleServices);
   }
   if (maleServices.length) {
@@ -126,7 +146,7 @@ function renderServiceMenu() {
 
 function renderRows(services) {
   return services.map(s => `
-    <tr class="cs-row">
+    <tr class="cs-row" data-type="${s.type || ''}">
       <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight:600;">${s.name}</td>
       <td style="padding: 12px 16px; border-bottom: 1px solid var(--border); color:var(--muted);">${s.duration} mins</td>
       <td style="padding: 12px 16px; border-bottom: 1px solid var(--border);">₹${s.price.toLocaleString("en-IN")}</td>
@@ -390,12 +410,30 @@ function updateNextClientCard(s) {
 
 // ── SERVICE ACTIONS ───────────────────────────────────────────────
 function startNextApt() {
-  if (window.currentActiveApt) {
-    aptStates[window.currentActiveApt.id] = "in-progress";
-    showToast("Service started successfully!");
-    if (typeof buildDashboard === 'function') buildDashboard(STAFF_DATA[currentStaff]);
+  const s = STAFF_DATA[currentStaff];
+  // Priority 1: Use the appointment currently being focused in the card
+  let targetApt = window.currentActiveApt;
+  
+  // Priority 2: Fallback to the first upcoming appointment if window state is lost
+  if (!targetApt || (aptStates[targetApt.id] || targetApt.status) !== 'upcoming') {
+    targetApt = s.appointments.find(a => (aptStates[a.id] || a.status) === "upcoming");
+  }
+
+  if (targetApt) {
+    console.log("Starting service for:", targetApt.client, targetApt.id);
+    aptStates[targetApt.id] = "in-progress";
+    showToast(`Service started for ${targetApt.client}!`, "success", "▶");
+    buildDashboard(s);
+    if (typeof refreshTimeline === 'function') refreshTimeline();
+  } else {
+    showToast("No upcoming appointments to start.", "info", "📅");
   }
 }
+
+// Bind to window to ensure HTML onclick works
+window.startNextApt = startNextApt;
+window.startApt = startApt;
+window.doneApt = doneApt;
 
 function openAddServiceModal() {
   const overlay = document.getElementById("addServiceModalOverlay");
@@ -528,28 +566,37 @@ function buildMiniChart(s) {
   ctx.stroke();
 }
 
-function startNextApt() {
-  const s = STAFF_DATA[currentStaff];
-  const nextApt = s.appointments.find(a => (aptStates[a.id] || a.status) === "upcoming");
-  if (nextApt) {
-    aptStates[nextApt.id] = "in-progress";
-    showToast(`Started service for ${nextApt.client}`, "success", "▶");
-    buildDashboard(s);
-    if (typeof refreshTimeline === 'function') refreshTimeline();
-  }
-}
+
 
 // ── TIMELINE ─────────────────────────────────────────────────────
-function buildTimeline(s) {
+function buildTimeline(s, typeFilter = '') {
   const done = Object.values(aptStates).filter((v) => v === "done").length;
   const upcoming = Object.values(aptStates).filter(
     (v) => v === "upcoming",
   ).length;
-  document.getElementById("aptSub").textContent =
-    `${done} of ${s.appointments.length} completed`;
-  document.getElementById("aptUpcoming").textContent = `${upcoming} upcoming`;
+  
+  const subEl = document.getElementById("aptSub");
+  const upcEl = document.getElementById("aptUpcoming");
+  
+  if (subEl) subEl.textContent = `${done} of ${s.appointments.length} completed`;
+  if (upcEl) upcEl.textContent = `${upcoming} upcoming`;
+  
   const timeline = document.getElementById("timeline");
-  timeline.innerHTML = s.appointments.map((a) => renderApt(a)).join("");
+  if (!timeline) return;
+
+  let appointments = s.appointments;
+  if (typeFilter) {
+    appointments = appointments.filter(a => {
+      const svc = serviceCatalog.find(sc => sc.name === a.service);
+      return svc && svc.type === typeFilter;
+    });
+    // Add a clear filter button if filtering
+    if (subEl) subEl.innerHTML = `<span style="color:var(--primary);cursor:pointer;font-weight:700;" onclick="refreshTimeline()">✕ Clear ${typeFilter} filter</span>`;
+  }
+
+  timeline.innerHTML = appointments.length > 0 
+    ? appointments.map((a) => renderApt(a)).join("")
+    : `<div style="padding:40px;text-align:center;color:var(--muted);font-size:13px;">No ${typeFilter} appointments for today.</div>`;
 
   // Setup drag and drop
   const items = timeline.querySelectorAll(".apt-item");
@@ -562,6 +609,15 @@ function buildTimeline(s) {
     item.addEventListener("dragend", handleDragEnd);
   });
 }
+
+function filterLiveAppointments(type) {
+  const s = STAFF_DATA[currentStaff];
+  currentFilter = type; // Save filter globally
+  buildTimeline(s, type);
+  showToast(type ? `Showing ${type} appointments` : "Showing all appointments", "info", "🔍");
+}
+
+window.filterLiveAppointments = filterLiveAppointments;
 
 let draggedApt = null;
 function handleDragStart(e) {
@@ -634,9 +690,10 @@ function renderApt(a) {
       : st === "in-progress"
         ? `<button class="btn-done ripple" onclick="doneApt('${a.id}',event)">✔ Done</button>`
         : '<span style="color:#2d9e6b;font-size:17px">✓</span>';
-  const [h, m] = a.time.split(":").map(Number);
+  const [h, m] = String(a.time).split(":").map(Number);
   const startMins = h * 60 + m;
-  const endMins = startMins + a.duration;
+  const endMins = startMins + (a.duration || 60);
+  
   const now = new Date();
   const currentMins = now.getHours() * 60 + now.getMinutes();
 
@@ -684,7 +741,10 @@ function renderApt(a) {
           <div class="apt-time-txt">${timeLabel}</div>
         </div>
         <div class="apt-info">
-          <div class="apt-client">${a.client} ${dynamicBadge}</div>
+          <div class="apt-client" style="display: flex; align-items: center; gap: 8px;">
+            ${a.client} ${dynamicBadge}
+            <span style="font-size: 11px; color: var(--muted); font-weight: normal;">📞 ${a.phone || "No phone"}</span>
+          </div>
           <div class="apt-service">✂ ${a.service}</div>
         </div>
         <div class="apt-actions">
@@ -760,14 +820,16 @@ function submitNewAppointment() {
 }
 
 function startApt(id, e) {
-  e.stopPropagation();
+  if (e) e.stopPropagation();
   aptStates[id] = "in-progress";
   showToast("Appointment started!", "success", "▶");
+  const s = STAFF_DATA[currentStaff];
+  buildDashboard(s);
   refreshTimeline();
 }
 
 function doneApt(id, e) {
-  e.stopPropagation();
+  if (e) e.stopPropagation();
   aptStates[id] = "done";
   showToast("Service completed successfully!", "success", "🎉");
   if (typeof confetti === "function") {
@@ -778,11 +840,14 @@ function doneApt(id, e) {
       colors: ["#a04090", "#e0904a", "#2d9e6b", "#f0a500"],
     });
   }
+  const s = STAFF_DATA[currentStaff];
+  buildDashboard(s);
   refreshTimeline();
 }
 
 function refreshTimeline() {
   const s = STAFF_DATA[currentStaff];
+  if (!s) return;
   const done = Object.values(aptStates).filter((v) => v === "done").length;
   const upcoming = Object.values(aptStates).filter(
     (v) => v === "upcoming",
@@ -792,7 +857,8 @@ function refreshTimeline() {
   if (subEl) subEl.textContent = `${done} of ${s.appointments.length} completed`;
   if (upcEl) upcEl.textContent = `${upcoming} upcoming`;
   
-  buildTimeline(s);
+  // Use the current filter
+  buildTimeline(s, currentFilter);
   if (typeof buildDashboard === 'function') buildDashboard(s);
 }
 
@@ -1169,9 +1235,24 @@ function sendChatMessage(msg) {
   body.scrollTop = body.scrollHeight;
   if (input) input.value = "";
 
-  // Auto reply simulation
+  // Smarter contextual auto-reply simulation
   setTimeout(() => {
-    body.innerHTML += `<div class="chat-msg received" style="animation:fadeUp 0.2s backwards;">Noted!</div>`;
+    let reply = "Noted! Let us know if you need anything else.";
+    const lowMsg = msg.toLowerCase();
+    
+    if (lowMsg.includes("late")) {
+      reply = "No problem! I'll inform the client and offer them a coffee while they wait.";
+    } else if (lowMsg.includes("arrived")) {
+      const s = STAFF_DATA[currentStaff];
+      const nextApt = s.appointments.find(a => (aptStates[a.id] || a.status) === "upcoming");
+      reply = nextApt 
+        ? `Let me check... Yes! ${nextApt.client} just walked in. They'll be at your station in a moment.`
+        : "Checking the front desk... No one has arrived for you just yet.";
+    } else if (lowMsg.includes("help") || lowMsg.includes("station")) {
+      reply = "Sure thing! I'm sending an assistant over to your station right now.";
+    }
+
+    body.innerHTML += `<div class="chat-msg received" style="animation:fadeUp 0.2s backwards;">${reply}</div>`;
     body.scrollTop = body.scrollHeight;
   }, 1000);
 }
@@ -1293,10 +1374,10 @@ function submitInventoryRequest() {
 }
 
 // ── SERVICE MENU CHEAT SHEET ────────────────────────────────────
-function openCheatSheetModal() {
+function openCheatSheetModal(filterType = '') {
   document.getElementById('cheatSheetModalOverlay').classList.remove('hidden');
   document.getElementById('cheatSheetSearch').value = '';
-  filterCheatSheet(); // Reset filter
+  filterCheatSheet(filterType); 
   if (window.innerWidth <= 768) closeSidebar();
 }
 
@@ -1304,17 +1385,22 @@ function closeCheatSheetModal() {
   document.getElementById('cheatSheetModalOverlay').classList.add('hidden');
 }
 
-function filterCheatSheet() {
+function filterCheatSheet(typeFilter = '') {
   const query = document.getElementById('cheatSheetSearch').value.toLowerCase();
   const rows = document.querySelectorAll('#cheatSheetBody .cs-row');
   const catRows = document.querySelectorAll('#cheatSheetBody .cs-category-row');
 
-  // Hide category headers when searching to show a flat list
-  catRows.forEach(row => row.style.display = query ? 'none' : '');
+  // Hide category headers when searching or using a specific type filter
+  catRows.forEach(row => row.style.display = (query || typeFilter) ? 'none' : '');
 
   rows.forEach(row => {
     const text = row.textContent.toLowerCase();
-    if (text.includes(query)) {
+    const rowType = row.getAttribute('data-type');
+    
+    const matchesSearch = text.includes(query);
+    const matchesType = !typeFilter || rowType === typeFilter;
+    
+    if (matchesSearch && matchesType) {
       row.style.display = '';
     } else {
       row.style.display = 'none';
